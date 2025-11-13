@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rotina da Elis 🍼</title>
+
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Aplicativo de alimentação saudável e organizada para bebês">
+    <meta name="theme-color" content="#FF6B9D">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Rotina Elis">
+    <meta name="mobile-web-app-capable" content="yes">
+
+    <!-- Manifest -->
+    <link rel="manifest" href="./manifest.json">
+
+    <!-- Apple Touch Icon -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='grad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23FF6B9D;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%23FFB347;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='40' fill='url(%23grad)'/%3E%3Ctext x='96' y='130' font-size='100' text-anchor='middle' fill='white'%3E🍼%3C/text%3E%3C/svg%3E">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E🍼%3C/text%3E%3C/svg%3E">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #FFF8F0;
+            --bg-secondary: #FFEFD5;
+            --bg-card: #FFFFFF;
+            --text-primary: #2D3748;
+            --text-secondary: #4A5568;
+            --accent-pink: #FF6B9D;
+            --accent-blue: #4ECDC4;
+            --accent-yellow: #FFE66D;
+            --accent-purple: #A8DADC;
+            --accent-green: #95E1D3;
+            --accent-orange: #FFB347;
+            --border: #E2E8F0;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --timer-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .dark {
+            --bg-primary: #1A202C;
+            --bg-secondary: #2D3748;
+            --bg-card: #2D3748;
+            --text-primary: #F7FAFC;
+            --text-secondary: #E2E8F0;
+            --border: #4A5568;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .app-header {
+            background: linear-gradient(135deg, var(--accent-pink) 0%, var(--accent-orange) 100%);
+            color: white;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 12px var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .app-header h1 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .app-header p {
+            opacity: 0.95;
+            font-size: 0.9rem;
+            animation: slideDown 0.6s ease-out 0.1s both;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tab {
+            flex: 1;
+            min-width: 100px;
+            padding: 0.75rem 1rem;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            font-size: 16px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .tab.active {
+            background: var(--accent-blue);
+            color: white;
+            border-color: var(--accent-blue);
+            transform: scale(1.02);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .timer-section {
+            background: var(--timer-bg);
+            color: white;
+            padding: 2rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 24px var(--shadow);
+            text-align: center;
+        }
+
+        .timer-display {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 3rem;
+            font-weight: 700;
+            margin: 1rem 0;
+            letter-spacing: 2px;
+        }
+
+        .next-meal {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            opacity: 0.95;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Quicksand', sans-serif;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: white;
+            color: #667eea;
+        }
+
+        .btn-success {
+            background: var(--accent-green);
+            color: var(--text-primary);
+        }
+
+        .btn-warning {
+            background: var(--accent-yellow);
+            color: var(--text-primary);
+        }
+
+        .btn-danger {
+            background: var(--accent-pink);
+            color: white;
+        }
+
+        .schedule-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .meal-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1.25rem;
+            border-left: 5px solid var(--accent-blue);
+            box-shadow: 0 2px 8px var(--shadow);
+            transition: all 0.3s;
+            animation: slideIn 0.5s ease-out backwards;
+        }
+
+        .meal-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 16px var(--shadow);
+        }
+
+        .meal-card:nth-child(1) { animation-delay: 0.05s; border-left-color: #FF6B9D; }
+        .meal-card:nth-child(2) { animation-delay: 0.1s; border-left-color: #4ECDC4; }
+        .meal-card:nth-child(3) { animation-delay: 0.15s; border-left-color: #FFE66D; }
+        .meal-card:nth-child(4) { animation-delay: 0.2s; border-left-color: #A8DADC; }
+        .meal-card:nth-child(5) { animation-delay: 0.25s; border-left-color: #95E1D3; }
+        .meal-card:nth-child(6) { animation-delay: 0.3s; border-left-color: #FFB347; }
+        .meal-card:nth-child(7) { animation-delay: 0.35s; border-left-color: #667eea; }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .meal-time {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-pink);
+            margin-bottom: 0.5rem;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .meal-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .meal-suggestion {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .meal-checkbox {
+            margin-top: 0.75rem;
+        }
+
+        .meal-checkbox input {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            margin-right: 0.5rem;
+        }
+
+        .meal-checkbox label {
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .shopping-list {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .category-section {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .category-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--accent-pink);
+            font-family: 'Fredoka', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .add-item-btn {
+            background: var(--accent-green);
+            color: var(--text-primary);
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px var(--shadow);
+            flex-shrink: 0;
+        }
+
+        .add-item-btn:hover {
+            background: var(--accent-blue);
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .add-item-btn:active {
+            transform: scale(0.95);
+        }
+
+        .category-name {
+            flex: 1;
+        }
+
+        .delete-item-btn {
+            background: var(--accent-pink);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+            margin-left: 0.5rem;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .delete-item-btn:hover {
+            background: var(--accent-orange);
+            transform: scale(1.05);
+        }
+
+        .custom-item {
+            background: #E8F5E9;
+        }
+
+        .dark .custom-item {
+            background: #1B5E20;
+        }
+
+        .items-grid {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .item-checkbox {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .item-checkbox:hover {
+            background: var(--accent-purple);
+            transform: translateX(5px);
+        }
+
+        .item-checkbox input {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            margin-right: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .item-checkbox label {
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 16px;
+            user-select: none;
+            flex: 1;
+        }
+
+        .item-checkbox.checked {
+            opacity: 0.6;
+            text-decoration: line-through;
+        }
+
+        .tips-section {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px var(--shadow);
+            margin-bottom: 1rem;
+        }
+
+        .tips-section h3 {
+            font-family: 'Fredoka', sans-serif;
+            color: var(--accent-pink);
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .tips-section ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .tips-section li {
+            padding: 0.75rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        .tips-section li::before {
+            content: "🌟";
+            position: absolute;
+            left: 0;
+        }
+
+        .alert-box {
+            background: var(--bg-secondary);
+            border-left: 4px solid var(--accent-orange);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeInModal 0.3s;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        @keyframes fadeInModal {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 20px;
+            max-width: 90%;
+            width: 400px;
+            text-align: center;
+            animation: scaleIn 0.3s;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-content h2 {
+            font-family: 'Fredoka', sans-serif;
+            color: var(--accent-pink);
+            margin-bottom: 1rem;
+            font-size: 2rem;
+        }
+
+        .modal-content p {
+            margin-bottom: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 0.75rem;
+            font-size: 16px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Quicksand', sans-serif;
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(78, 205, 196, 0.2);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .alarm-animation {
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .completed-count {
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 1rem;
+            font-weight: 600;
+        }
+
+        @media (max-width: 640px) {
+            .app-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .timer-display {
+                font-size: 2.5rem;
+            }
+
+            .btn {
+                padding: 0.65rem 1.25rem;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-header">
+        <h1>🍼 Rotina da Elis 🍼</h1>
+        <p>Alimentação saudável e organizada para seu bebê</p>
+    </div>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('rotina')">📅 Rotina</button>
+            <button class="tab" onclick="switchTab('compras')">🛒 Compras</button>
+            <button class="tab" onclick="switchTab('dicas')">💡 Dicas</button>
+        </div>
+
+        <!-- Tab Rotina -->
+        <div id="rotina" class="tab-content active">
+            <div class="timer-section">
+                <div class="next-meal" id="nextMealName">Próxima refeição: Carregando...</div>
+                <div class="timer-display" id="timerDisplay">00:00:00</div>
+                <div class="timer-controls">
+                    <button class="btn btn-success" onclick="startTimer()">▶ Iniciar</button>
+                    <button class="btn btn-warning" onclick="pauseTimer()">⏸ Pausar</button>
+                    <button class="btn btn-danger" onclick="resetTimer()">🔄 Reiniciar</button>
+                </div>
+            </div>
+
+            <div class="schedule-grid" id="scheduleGrid"></div>
+        </div>
+
+        <!-- Tab Compras -->
+        <div id="compras" class="tab-content">
+            <div class="shopping-list" id="shoppingList"></div>
+            <div class="completed-count" id="completedCount">0 de 0 itens marcados</div>
+        </div>
+
+        <!-- Tab Dicas -->
+        <div id="dicas" class="tab-content">
+            <div class="alert-box">
+                <strong>⚠️ Atenção:</strong> O bebê ainda pode mamar algumas vezes à noite — tudo bem! Isso é esperado aos 6 meses.
+            </div>
+
+            <div class="tips-section">
+                <h3>🥣 Papinhas Salgadas (Almoço e Jantar)</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                    <strong>Textura:</strong> amassar com garfo ou usar peneira. Evite bater no liquidificador — o bebê precisa aprender a mastigar e lidar com texturas.
+                </p>
+                <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                    <strong>Monte as papinhas com:</strong>
+                </p>
+                <ul>
+                    <li><strong>1 legume ou tubérculo:</strong> batata, mandioca, inhame, abóbora, cenoura, chuchu, mandioquinha, batata-doce</li>
+                    <li><strong>1 vegetal ou folha:</strong> espinafre, couve, brócolis, abobrinha, quiabo</li>
+                    <li><strong>1 proteína:</strong> frango desfiado, carne moída bem cozida, peixe, ou feijão/lentilha bem amassados</li>
+                    <li><strong>1 fio de azeite de oliva</strong> (após pronto)</li>
+                </ul>
+            </div>
+
+            <div class="tips-section">
+                <h3>🍎 Papinhas Doces (Frutas)</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                    <strong>Textura:</strong> amassar com garfo (sem açúcar nem mel!)
+                </p>
+                <p style="color: var(--text-secondary);">
+                    <strong>Exemplos:</strong> Banana + abacate, Mamão + pera, Maçã cozida + ameixa, Manga + maçã
+                </p>
+            </div>
+
+            <div class="tips-section">
+                <h3>⚖️ Dicas Importantes</h3>
+                <ul>
+                    <li>Introduza <strong>1 alimento novo por vez</strong>, com intervalo de 2-3 dias, para observar alergias.</li>
+                    <li>Não adicione <strong>sal, açúcar, mel</strong> ou temperos prontos.</li>
+                    <li>Textura e variedade são essenciais — quanto mais colorida e natural, melhor.</li>
+                    <li>O bebê pode fazer caretas no início; é normal! A adaptação leva algumas semanas.</li>
+                    <li>Se possível, incentive o bebê a comer junto com a família.</li>
+                    <li>Ofereça <strong>água filtrada</strong> em copinho após as refeições.</li>
+                    <li>Nada de sucos antes de 1 ano — sempre ofereça a fruta inteira.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Alarme -->
+    <div id="alarmModal" class="modal">
+        <div class="modal-content alarm-animation">
+            <h2>🔔 Hora da Refeição!</h2>
+            <p id="alarmMessage">Está na hora da próxima refeição da Elis!</p>
+            <button class="btn btn-primary" onclick="closeAlarmModal()">OK, Entendi!</button>
+        </div>
+    </div>
+
+    <!-- Modal para Adicionar Item -->
+    <div id="addItemModal" class="modal">
+        <div class="modal-content">
+            <h2>➕ Adicionar Item</h2>
+            <p id="addItemCategoryName"></p>
+            <input type="text" id="newItemInput" class="input-field" placeholder="Digite o nome do alimento...">
+            <div class="modal-buttons">
+                <button class="btn btn-success" onclick="confirmAddItem()">Adicionar</button>
+                <button class="btn btn-danger" onclick="closeAddItemModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="alarmSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuByvLTgjMGHm7A7+OZVA0PVqzn77dhGwU7k9n0yHstCCF1xe/glEIJE1y06+yrWBELTKXh8bllHAU2jdXzzn0vBSd+yO/ckz8IFmS56+mhUQ0OWq/l76ljGQc9ltr1xXkpBSR5w+/hk0IJE12z6+uuWhELTqfi8rlnHgU5j9b0zIAtBSh/yO/blUEIFmW56+mfUg0OWrDl76dlGAc+mNr1xXkpBSR5w+/hlUEIE12z6+uuWhEKTqfi8rpnHgU5j9b0zIAtBSh/yO/blUEIFmW56+mfUg0OWrDl76dlGAc+mNr1xXkpBSR5w+/hlUEIE12z6+uuWhEKTqfi8rpnHgU5j9b0zIAtBSh/yO/blUEIFmW56+mfUg0OWrDl76dlGAc+mNr1xXkpBSR5w+/hlUEIE12z6+uuWhEKTqfi8rpnHgU5j9b0zIAtBSh/yO/blUEIFmW56+mfUg0OWrDl76dlGAc+mNr1xXkpBSR5w+/hlUEIE12z6+uuWhEKTqfi8rpnHgU5j9b0zIAtBSh/yO/blUEIFmW56+mfUg0OWrDl76dlGAc+mNr1xXkpBSR5w+/hlUEIE12z6+uuWhEKTqfi8rpnHgU5j9b0zIAtBSh/yO/blUEIFmW56+mfUg0OWrDl76dlGAc+mNr1xXkpBSR5w+/hlUEIE12z6+uuWhEKTqfi8rpnHgU5j9b0zIAtBSh/yO/blUEIFmW56+mfUg0OWrDl76dlGAc+mNr1xXkpBSR5w+/hlUEIE12z6+uuWhEKTqfi8rpnHgU5j9b0zIAtBSh/yO/blUEIFmW56+mfUg0OWrDl76dlGAc+mNr1xXkpBSR5w+/hlUEIE12z6+uuWhEKTqfi8rpnHgU5j9b0zIAtBSh/yO/blUEIFmW56+mfUg0OWrDl76dlGAc+mNr1xXkpBSR5w+/hlUEIE12z6+uuWhEKTqfi8rpnHgU5j9b0zIAtBSh/yO/blUEIFmW56+mfUg0OWrDl76dlGAc+mNr1xXkpBSR5w+/hlUEIE12z6+uuWhEKTqfi8rpnHgU5j9b0zIAtBSh/yO/blUEIFmW56+mfUg0OWrDl76dlGAc+mNr1xXkpBSR5w+/hlUEIE12z6+uuWhEKTqfi8rpnHgU5j9b0zIAtBSh/yO/blUEIFmW56+mfUg0OWrDl76dlGAc+mNr1xXkpBSR5w+/hlUEIE12z6+uuWhEKTqfi8rpnHgU5j9b0zIAtBSh/yO/blUEIFmW56+mfUg0OWrDl76dlGAc+mNr1xXkpBSR5w+/hlUEIE12z6+uuWhEKTqfi8rpnHgU5j9b0zIAtBSh/yO/blUEIFmW56+mfUg0OWrDl76dlGAc+mNr1xXkpBSR5w+/hlUEIE12z6+uuWhEKTqfi8rpnHgU5j9b0zIAtBSh/yO/blUEIFmW56+mfUg0OWrDl76dlGAc+mNr1xXkpBSR5w+/hlUEIE12z6+uuWhEKTqfi8rpnHgU5j9b0zIAtBSh/yO/blUEIFmW56+mfUg0OWrDl76dlGAc+mNr1xXkpBSR5w+/hlUEIE12z6+uuWhEKTqfi8rpnHgU5j9b0zIAtBSh/yO/blUEI" type="audio/wav">
+    </audio>
+
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Horários de alimentação
+        const schedule = [
+            { time: '07:00', name: 'Mamada', suggestion: 'Leite materno ou fórmula - Livre demanda' },
+            { time: '09:30', name: 'Papinha de frutas', suggestion: 'Banana, mamão ou pera amassados' },
+            { time: '11:30', name: 'Almoço – Papinha salgada', suggestion: 'Purê de legumes com proteína' },
+            { time: '13:30', name: 'Mamada', suggestion: 'Livre demanda' },
+            { time: '16:00', name: 'Papinha de frutas', suggestion: 'Maçã cozida, abacate ou manga amassada' },
+            { time: '18:00', name: 'Jantar – Papinha salgada', suggestion: 'Variação do almoço' },
+            { time: '20:00', name: 'Mamada (antes de dormir)', suggestion: 'Livre demanda' }
+        ];
+
+        // Lista de compras
+        const shoppingCategories = [
+            {
+                name: 'Frutas 🍎',
+                items: ['Banana', 'Mamão', 'Pera', 'Maçã', 'Abacate', 'Manga', 'Ameixa', 'Melancia']
+            },
+            {
+                name: 'Legumes e Tubérculos 🥔',
+                items: ['Batata', 'Mandioca', 'Inhame', 'Abóbora', 'Cenoura', 'Chuchu', 'Mandioquinha', 'Batata-doce']
+            },
+            {
+                name: 'Verduras e Vegetais 🥬',
+                items: ['Espinafre', 'Couve', 'Brócolis', 'Abobrinha', 'Quiabo']
+            },
+            {
+                name: 'Proteínas 🍗',
+                items: ['Frango', 'Carne moída', 'Peixe (tilápia)', 'Feijão', 'Lentilha']
+            },
+            {
+                name: 'Outros 🧴',
+                items: ['Azeite de oliva', 'Água filtrada']
+            }
+        ];
+
+        // Timer variables
+        let timerInterval = null;
+        let targetTime = null;
+        let isPaused = false;
+        let pausedTimeLeft = null;
+
+        // In-memory storage for progress (since localStorage is not available in iframe)
+        let mealProgressData = [];
+        let shoppingProgressData = [];
+
+        // Initialize app
+        function init() {
+            renderSchedule();
+            renderShoppingList();
+            updateTimer();
+            setInterval(updateTimer, 1000);
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        // Render schedule
+        function renderSchedule() {
+            const grid = document.getElementById('scheduleGrid');
+            grid.innerHTML = schedule.map((meal, index) => `
+                <div class="meal-card">
+                    <div class="meal-time">${meal.time}</div>
+                    <div class="meal-name">${meal.name}</div>
+                    <div class="meal-suggestion">${meal.suggestion}</div>
+                    <div class="meal-checkbox">
+                        <input type="checkbox" id="meal-${index}" onchange="saveMealProgress()">
+                        <label for="meal-${index}">Concluído</label>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Render shopping list
+        function renderShoppingList() {
+            const list = document.getElementById('shoppingList');
+            list.innerHTML = shoppingCategories.map((category, catIndex) => `
+                <div class="category-section">
+                    <div class="category-title">
+                        <span class="category-name">${category.name}</span>
+                        <button class="add-item-btn" onclick="showAddItemModal(${catIndex})" title="Adicionar item">+</button>
+                    </div>
+                    <div class="items-grid">
+                        ${category.items.map((item, itemIndex) => {
+                            const isCustom = category.customItems && category.customItems.includes(item);
+                            return `
+                            <div class="item-checkbox ${isCustom ? 'custom-item' : ''}" id="item-${catIndex}-${itemIndex}">
+                                <input type="checkbox" id="check-${catIndex}-${itemIndex}" onchange="toggleItem(${catIndex}, ${itemIndex})">
+                                <label for="check-${catIndex}-${itemIndex}">${item}</label>
+                                ${isCustom ? `<button class="delete-item-btn" onclick="deleteCustomItem(${catIndex}, ${itemIndex}, event)">🗑️</button>` : ''}
+                            </div>
+                        `}).join('')}
+                    </div>
+                </div>
+            `).join('');
+            loadShoppingProgress();
+        }
+
+        // Toggle shopping item
+        function toggleItem(catIndex, itemIndex) {
+            const checkbox = document.getElementById(`check-${catIndex}-${itemIndex}`);
+            const itemDiv = document.getElementById(`item-${catIndex}-${itemIndex}`);
+
+            if (checkbox.checked) {
+                itemDiv.classList.add('checked');
+            } else {
+                itemDiv.classList.remove('checked');
+            }
+
+            saveShoppingProgress();
+            updateCompletedCount();
+        }
+
+        // Save shopping progress
+        function saveShoppingProgress() {
+            shoppingProgressData = [];
+            shoppingCategories.forEach((category, catIndex) => {
+                category.items.forEach((item, itemIndex) => {
+                    const checkbox = document.getElementById(`check-${catIndex}-${itemIndex}`);
+                    if (checkbox && checkbox.checked) {
+                        shoppingProgressData.push(`${catIndex}-${itemIndex}`);
+                    }
+                });
+            });
+        }
+
+        // Load shopping progress
+        function loadShoppingProgress() {
+            if (shoppingProgressData.length > 0) {
+                shoppingProgressData.forEach(id => {
+                    const [catIndex, itemIndex] = id.split('-');
+                    const checkbox = document.getElementById(`check-${catIndex}-${itemIndex}`);
+                    const itemDiv = document.getElementById(`item-${catIndex}-${itemIndex}`);
+                    if (checkbox && itemDiv) {
+                        checkbox.checked = true;
+                        itemDiv.classList.add('checked');
+                    }
+                });
+            }
+            updateCompletedCount();
+        }
+
+        // Update completed count
+        function updateCompletedCount() {
+            let total = 0;
+            let checked = 0;
+            shoppingCategories.forEach((category, catIndex) => {
+                category.items.forEach((item, itemIndex) => {
+                    total++;
+                    const checkbox = document.getElementById(`check-${catIndex}-${itemIndex}`);
+                    if (checkbox && checkbox.checked) {
+                        checked++;
+                    }
+                });
+            });
+            document.getElementById('completedCount').textContent = `${checked} de ${total} itens marcados`;
+        }
+
+        // Save meal progress
+        function saveMealProgress() {
+            mealProgressData = [];
+            schedule.forEach((meal, index) => {
+                const checkbox = document.getElementById(`meal-${index}`);
+                if (checkbox && checkbox.checked) {
+                    mealProgressData.push(index);
+                }
+            });
+        }
+
+        // Load meal progress
+        function loadMealProgress() {
+            if (mealProgressData.length > 0) {
+                mealProgressData.forEach(index => {
+                    const checkbox = document.getElementById(`meal-${index}`);
+                    if (checkbox) {
+                        checkbox.checked = true;
+                    }
+                });
+            }
+        }
+
+        // Find next meal
+        function findNextMeal() {
+            const now = new Date();
+            const currentHour = now.getHours();
+            const currentMinute = now.getMinutes();
+            const currentTimeInMinutes = currentHour * 60 + currentMinute;
+
+            for (let i = 0; i < schedule.length; i++) {
+                const [hour, minute] = schedule[i].time.split(':').map(Number);
+                const mealTimeInMinutes = hour * 60 + minute;
+
+                if (mealTimeInMinutes > currentTimeInMinutes) {
+                    return i;
+                }
+            }
+
+            return 0; // Next day's first meal
+        }
+
+        // Update timer display
+        function updateTimer() {
+            if (!targetTime || isPaused) {
+                if (!isPaused) {
+                    const nextMealIndex = findNextMeal();
+                    const nextMeal = schedule[nextMealIndex];
+                    const [hour, minute] = nextMeal.time.split(':').map(Number);
+
+                    const now = new Date();
+                    const target = new Date(now);
+                    target.setHours(hour, minute, 0, 0);
+
+                    if (target <= now) {
+                        target.setDate(target.getDate() + 1);
+                    }
+
+                    targetTime = target;
+                    document.getElementById('nextMealName').textContent = `Próxima refeição: ${nextMeal.name}`;
+                }
+            }
+
+            let timeLeft;
+            if (isPaused && pausedTimeLeft) {
+                timeLeft = pausedTimeLeft;
+            } else if (targetTime) {
+                const now = new Date();
+                timeLeft = Math.max(0, targetTime - now);
+            } else {
+                timeLeft = 0;
+            }
+
+            const hours = Math.floor(timeLeft / (1000 * 60 * 60));
+            const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+
+            document.getElementById('timerDisplay').textContent =
+                `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+            if (timeLeft === 0 && !isPaused && targetTime) {
+                showAlarmModal();
+                targetTime = null;
+            }
+        }
+
+        // Start timer
+        function startTimer() {
+            isPaused = false;
+            if (pausedTimeLeft) {
+                const now = new Date();
+                targetTime = new Date(now.getTime() + pausedTimeLeft);
+                pausedTimeLeft = null;
+            }
+        }
+
+        // Pause timer
+        function pauseTimer() {
+            if (targetTime && !isPaused) {
+                const now = new Date();
+                pausedTimeLeft = Math.max(0, targetTime - now);
+                isPaused = true;
+            }
+        }
+
+        // Reset timer
+        function resetTimer() {
+            targetTime = null;
+            isPaused = false;
+            pausedTimeLeft = null;
+            updateTimer();
+        }
+
+        // Show alarm modal
+        function showAlarmModal() {
+            const nextMealIndex = findNextMeal();
+            const nextMeal = schedule[nextMealIndex];
+
+            document.getElementById('alarmMessage').textContent =
+                `Está na hora de: ${nextMeal.name}! ${nextMeal.suggestion}`;
+
+            const modal = document.getElementById('alarmModal');
+            modal.classList.add('show');
+
+            // Play alarm sound
+            const audio = document.getElementById('alarmSound');
+            audio.play().catch(e => console.log('Audio play failed:', e));
+        }
+
+        // Close alarm modal
+        function closeAlarmModal() {
+            const modal = document.getElementById('alarmModal');
+            modal.classList.remove('show');
+
+            // Stop alarm sound
+            const audio = document.getElementById('alarmSound');
+            audio.pause();
+            audio.currentTime = 0;
+
+            // Reset timer for next meal
+            resetTimer();
+        }
+
+        // Current category index for adding item
+        let currentAddCategoryIndex = null;
+
+        // Show add item modal
+        function showAddItemModal(catIndex) {
+            currentAddCategoryIndex = catIndex;
+            const categoryName = shoppingCategories[catIndex].name;
+            document.getElementById('addItemCategoryName').textContent = `Categoria: ${categoryName}`;
+            document.getElementById('newItemInput').value = '';
+            document.getElementById('addItemModal').classList.add('show');
+            // Focus on input
+            setTimeout(() => {
+                document.getElementById('newItemInput').focus();
+            }, 100);
+        }
+
+        // Close add item modal
+        function closeAddItemModal() {
+            document.getElementById('addItemModal').classList.remove('show');
+            currentAddCategoryIndex = null;
+        }
+
+        // Confirm add item
+        function confirmAddItem() {
+            const itemName = document.getElementById('newItemInput').value.trim();
+            if (!itemName) {
+                return;
+            }
+
+            if (currentAddCategoryIndex !== null) {
+                const category = shoppingCategories[currentAddCategoryIndex];
+
+                // Initialize customItems array if it doesn't exist
+                if (!category.customItems) {
+                    category.customItems = [];
+                }
+
+                // Add the new item
+                category.items.push(itemName);
+                category.customItems.push(itemName);
+
+                // Re-render the shopping list
+                renderShoppingList();
+
+                // Close the modal
+                closeAddItemModal();
+            }
+        }
+
+        // Delete custom item
+        function deleteCustomItem(catIndex, itemIndex, event) {
+            event.stopPropagation();
+
+            const category = shoppingCategories[catIndex];
+            const itemName = category.items[itemIndex];
+
+            // Remove from items array
+            category.items.splice(itemIndex, 1);
+
+            // Remove from customItems array
+            if (category.customItems) {
+                const customIndex = category.customItems.indexOf(itemName);
+                if (customIndex > -1) {
+                    category.customItems.splice(customIndex, 1);
+                }
+            }
+
+            // Re-render the shopping list
+            renderShoppingList();
+        }
+
+        // Handle Enter key in input
+        document.addEventListener('DOMContentLoaded', function() {
+            const input = document.getElementById('newItemInput');
+            if (input) {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        confirmAddItem();
+                    }
+                });
+            }
+        });
+
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(registration => {
+                        console.log('Service Worker registrado com sucesso:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('Falha ao registrar Service Worker:', error);
+                    });
+            });
+        }
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
